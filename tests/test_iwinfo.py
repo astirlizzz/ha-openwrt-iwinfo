@@ -8,7 +8,8 @@ import unittest
 import asyncssh
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components/openwrt_iwinfo"))
-from client import InvalidSnapshot, Presence, Reader, command, interfaces, parse_snapshot, restricted_line
+from client import InvalidSnapshot, Presence, Reader, command, interfaces, parse_names, parse_snapshot, restricted_line
+from devices import connected_devices, members, new_device, settings
 
 NAMES = ["ra0", "rax0"]
 PHONE = "02:00:00:00:aa:bb"
@@ -65,6 +66,73 @@ class TestTables(unittest.TestCase):
         self.assertTrue(state.update(set(), 130)[PHONE])
 
 
+class TestDevices(unittest.TestCase):
+    second = "02:00:00:00:aa:cc"
+
+    def test_shared_departure_timer_and_roaming(self):
+        uid, phone = new_device([PHONE, self.second], {})
+        devices = {uid: phone}
+        state = Presence(60, devices)
+
+        def at(t, *macs):
+            present = connected_devices(devices, set(macs))
+            return state.update(present, t)[uid]
+
+        self.assertTrue(at(0, PHONE))
+        self.assertTrue(at(15))
+        self.assertTrue(at(30, self.second))
+        self.assertTrue(at(45, PHONE, self.second))
+        self.assertTrue(at(60))
+        self.assertTrue(at(90))
+        state.interrupted()
+        self.assertTrue(at(120))
+        self.assertTrue(at(165))
+        self.assertIs(at(180), False)
+        self.assertTrue(at(195, self.second))
+
+    def test_slow_polling_can_still_confirm_departure(self):
+        state = Presence(300, [PHONE], interval=120)
+        for now in range(0, 360, 120):
+            self.assertIsNone(state.update(set(), now)[PHONE])
+        self.assertIs(state.update(set(), 360)[PHONE], False)
+
+    def test_no_automatic_name_merging(self):
+        names = {PHONE: "Phone", self.second: "Phone"}
+        a, first = new_device([PHONE], names)
+        b, second = new_device([self.second], names)
+        self.assertNotEqual(a, b)
+        self.assertEqual(first["names"], {PHONE: "Phone"})
+        self.assertEqual(connected_devices({a: first, b: second}, {PHONE}), {a})
+
+    def test_membership_validation(self):
+        devices = {"phone": {"macs": [PHONE]}}
+        self.assertEqual(members(devices, "phone", [], self.second.upper().replace(":", "-")), [self.second])
+        for value in ("", "bad", PHONE.upper(), PHONE + "," + self.second):
+            with self.assertRaises(ValueError):
+                members(devices, None, [], value)
+
+    def test_legacy_fallback_and_empty_selection(self):
+        class Entry:
+            data = {"clients": [PHONE], "away_delay": 0}
+            options = {}
+        old = settings(Entry)
+        self.assertEqual(old["devices"][PHONE]["macs"], [PHONE])
+        self.assertEqual((old["interval"], old["away_delay"]), (15, 0))
+        Entry.options = {"devices": {}}
+        self.assertEqual(settings(Entry)["devices"], {})
+
+    def test_names_filtered_and_optional(self):
+        self.assertEqual(parse_names(sample([ROW]), {PHONE}), {})
+        body = f"iwinfo-dhcp-v1\n{PHONE.upper()} Pixel-9a\n{self.second} Other\n{PHONE} <bad>\n"
+        self.assertEqual(parse_names(body, {PHONE}), {PHONE: "Pixel-9a"})
+        self.assertNotIn("dhcp.leases", command(NAMES))
+        extended = command(NAMES, dhcp_names=True)
+        self.assertNotIn('"', extended)
+        self.assertIn("case $SSH_ORIGINAL_COMMAND in", extended)
+        self.assertIn(command(NAMES), extended)
+        self.assertEqual(extended.count("$SSH_ORIGINAL_COMMAND"), 1)
+
+
 class TestSSH(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         key = asyncssh.generate_private_key("ssh-ed25519")
@@ -113,6 +181,11 @@ class TestSSH(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.reader.read(), set())
         self.assertIs(connection, self.reader.connection)
         self.assertEqual(self.requests, ["ha-openwrt-iwinfo"] * 2)
+
+    async def test_discover_with_legacy_key(self):
+        self.assertEqual(await self.reader.discover(), ({PHONE}, {}))
+        self.assertEqual(self.requests, ["ha-openwrt-iwinfo", "ha-openwrt-iwinfo-names"])
+        self.assertIsNone(self.reader.connection)
 
     async def test_reject_changed_host(self):
         self.data["host_key"] = asyncssh.generate_private_key("ssh-ed25519").export_public_key()

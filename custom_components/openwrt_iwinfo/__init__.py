@@ -21,3 +21,4 @@ async def async_setup_entry(hass, entry):
 async def async_unload_entry(hass, entry):
     await hass.config_entries.async_unload_platforms_or_raise(entry, PLATFORMS)
     await entry.runtime_data.reader.close()
+    entry.runtime_data.prepare_options_reload()

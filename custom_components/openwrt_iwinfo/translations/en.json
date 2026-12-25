@@ -10,7 +10,8 @@
           "port": "SSH port",
           "username": "SSH user",
           "interfaces": "AP interfaces, comma-separated",
-          "away_delay": "Departure delay in seconds (0–3600)"
+          "away_delay": "Departure delay in seconds (0–3600)",
+          "dhcp_names": "Allow DHCP names for associated Wi-Fi clients"
         }
       },
       "authorize": {
@@ -22,7 +23,7 @@
       },
       "clients": {
         "title": "Choose Wi-Fi clients",
-        "description": "Select only devices you want to track. The list shows currently associated clients. Use the private MAC for this home network.",
+        "description": "Each selected MAC creates a separate tracker. For one phone with several addresses, choose one here and attach the rest in its settings.",
         "data": {
           "clients": "Wi-Fi MAC addresses"
         }
@@ -39,6 +40,70 @@
     },
     "abort": {
       "already_configured": "This router is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "OpenWrt (iwinfo)",
+        "menu_options": {
+          "add": "Add a device",
+          "edit": "Edit device MAC addresses",
+          "remove": "Remove a tracker",
+          "timing": "Polling and departure delay",
+          "names": "How to enable DHCP names"
+        }
+      },
+      "add": {
+        "title": "Add one device",
+        "description": "All checked and typed addresses belong to a single tracker. Repeat this step for a second phone. ● Connected, ○ disconnected, ? unknown. You can enter a MAC manually, for example 02:00:00:00:00:01.",
+        "data": {
+          "clients": "Addresses for this device",
+          "manual": "Other MACs, comma-separated"
+        }
+      },
+      "edit": {
+        "title": "Choose a tracker",
+        "data": {
+          "device": "Device"
+        }
+      },
+      "members": {
+        "title": "Edit addresses",
+        "description": "Any connected address keeps this tracker home. Uncheck an old address and select or enter its replacement to keep the tracker ID. ● Connected, ○ disconnected, ? unknown. You can enter a MAC manually, for example 02:00:00:00:00:01.",
+        "data": {
+          "clients": "Addresses for this device",
+          "manual": "Other MACs, comma-separated"
+        }
+      },
+      "remove": {
+        "title": "Remove a tracker",
+        "description": "Submitting will remove the selected tracker from HA. To replace a phone, go back and edit its addresses instead. The router key is unchanged.",
+        "data": {
+          "device": "Device to remove"
+        }
+      },
+      "timing": {
+        "title": "Polling and presence",
+        "data": {
+          "interval": "Polling interval in seconds (5–300)",
+          "away_delay": "Departure delay in seconds (0–3600)"
+        }
+      },
+      "names": {
+        "title": "DHCP names for Wi-Fi clients",
+        "description": "Optional. Home Assistant already uses names in its device registry. To read names from the router, back up authorized_keys and replace only the complete line matching this public key. Keep restrict and never add a duplicate. This allows reading MAC and DHCP names for associated clients on the configured interfaces. HA does not modify the router. Submit to return to the menu.\n\n```\n{line}\n```"
+      }
+    },
+    "error": {
+      "select_client": "Choose or enter at least one MAC address.",
+      "invalid_mac": "Check the format of the MAC address.",
+      "assigned": "This address belongs to another tracker.",
+      "invalid_timing": "Polling must be 5–300 seconds and departure delay 0–3600 seconds.",
+      "offline": "Client list unavailable. You can still edit saved addresses manually."
+    },
+    "abort": {
+      "changed": "Settings changed in another session. Open the options again."
     }
   }
 }
