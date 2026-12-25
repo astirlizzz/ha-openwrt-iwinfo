@@ -1,11 +1,21 @@
 {
   "domain": "openwrt_iwinfo",
   "name": "OpenWrt (iwinfo)",
-  "codeowners": [],
+  "categories": [
+    "presence_location.network_presence",
+    "computers_network.routers_network"
+  ],
+  "codeowners": [
+    "@astirlizzz"
+  ],
   "config_flow": true,
-  "documentation": "https://openwrt.org/docs/techref/ubus",
+  "connectivity": [
+    "network"
+  ],
+  "documentation": "https://github.com/astirlizzz/ha-openwrt-iwinfo",
   "integration_type": "hub",
   "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/astirlizzz/ha-openwrt-iwinfo/issues",
   "requirements": [
     "asyncssh==2.24.1"
   ],
