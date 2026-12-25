@@ -2,4 +2,4 @@ OpenWrt (iwinfo) for Home Assistant
 Portions adapted from Home Assistant Core 2026.12.3, homeassistant/components/ubus.
 Copyright Home Assistant contributors. Apache License 2.0.
 Changes: SSH transport, iwinfo association tables, targeted trackers, presence delay and onboarding.
-https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/ubus
+https://github.com/home-assistant/core/tree/88cf139e2cae5a6b00e7c4ee747b0cf28178b572/homeassistant/components/ubus

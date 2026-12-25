@@ -1,10 +1,12 @@
+<img src="custom_components/openwrt_iwinfo/brand/icon.png" width="72" alt="">
+
 # OpenWrt (iwinfo) for Home Assistant
 
-[Инструкция на русском](README.ru.md) · Local prototype 0.1.0 · Home Assistant Core 2026.12.x
+[Инструкция на русском](README.ru.md) · Version 0.1.1 · Home Assistant Core 2026.12.x
 
-Track selected Wi-Fi clients when OpenWrt exposes `iwinfo.assoclist` but no `hostapd.*` objects. Derived from the [Core ubus integration](https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/ubus) under Apache 2.0. Separate domain, SSH transport and config flow. No DHCP lease lookup, router daemon, HTTP endpoint or MQTT broker needed.
+Track selected Wi-Fi clients when OpenWrt exposes `iwinfo.assoclist` but no `hostapd.*` objects. Derived from the [Core ubus integration](https://github.com/home-assistant/core/tree/88cf139e2cae5a6b00e7c4ee747b0cf28178b572/homeassistant/components/ubus) under Apache 2.0. Separate domain, SSH transport and config flow. No DHCP lease lookup, router daemon, HTTP endpoint or MQTT broker needed.
 
-**Validation boundary.** The read command and parser were exercised on a GL-MT3000 with 4.8.1, OpenWrt 21.02-SNAPSHOT, ra0 and rax0. The SSH reader was tested with a loopback server. Installation in HA, actual Dropbear key enrollment and a physical departure/return are pending. Treat this as an experimental build.
+**Validation boundary.** Version 0.1.0 was installed on Home Assistant Core 2026.12.3 with a GL-MT3000 running firmware 4.8.1 (OpenWrt 21.02-SNAPSHOT, ra0 and rax0). Dropbear accepted the restricted key and a connected phone appeared as home. Physical departure and return still need testing. Version 0.1.1 adds local brand images without changing the Python code.
 
 ## Setup
 

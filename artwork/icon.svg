@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>OpenWrt (iwinfo) — Wi-Fi presence</title>
+  <defs>
+    <linearGradient id="signal" x1="25" y1="8" x2="219" y2="132" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#10b6c7"/>
+      <stop offset="1" stop-color="#007adc"/>
+    </linearGradient>
+    <linearGradient id="pin" x1="85" y1="128" x2="158" y2="244" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#008ae0"/>
+      <stop offset="1" stop-color="#2451c2"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#signal)" stroke-width="29" stroke-linecap="round">
+    <path d="M14.5 62 Q128 -33 241.5 62"/>
+    <path d="M52 103 Q128 40 204 103"/>
+  </g>
+  <path fill="url(#pin)" fill-rule="evenodd" d="M128 113
+    A54 54 0 0 1 182 167
+    C182 198 154 232 135 253 Q128 259 121 253
+    C102 232 74 198 74 167 A54 54 0 0 1 128 113Z
+    M128 143 A24 24 0 1 0 128 191 A24 24 0 1 0 128 143Z"/>
+</svg>
