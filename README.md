@@ -1,0 +1,28 @@
+# OpenWrt (iwinfo) for Home Assistant
+
+[Инструкция на русском](README.ru.md) · Local prototype 0.1.0 · Home Assistant Core 2026.12.x
+
+Track selected Wi-Fi clients when OpenWrt exposes `iwinfo.assoclist` but no `hostapd.*` objects. Derived from the [Core ubus integration](https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/ubus) under Apache 2.0. Separate domain, SSH transport and config flow. No DHCP lease lookup, router daemon, HTTP endpoint or MQTT broker needed.
+
+**Validation boundary.** The read command and parser were exercised on a GL-MT3000 with 4.8.1, OpenWrt 21.02-SNAPSHOT, ra0 and rax0. The SSH reader was tested with a loopback server. Installation in HA, actual Dropbear key enrollment and a physical departure/return are pending. Treat this as an experimental build.
+
+## Setup
+
+1. Confirm the AP interface names and that `/bin/ubus call iwinfo assoclist '{"device":"ra0"}'` returns a results array for each AP. Use only enabled home APs. The integration expects OpenWrt BusyBox and a server that enforces both `restrict` and `command=` on individual keys.
+2. Copy only `custom_components/openwrt_iwinfo` to `/config/custom_components/` on the HA host. Restart Home Assistant Core when convenient. It installs AsyncSSH from the manifest. In Settings → Devices & services → Add integration, search for OpenWrt (iwinfo).
+3. Enter the router IP, SSH port, username, AP interface names and grace period. Use a dedicated unprivileged account if it can read iwinfo. Stock OpenWrt commonly uses root. With root, the **entire restricted line** is the security boundary.
+4. Verify the displayed SHA256 fingerprint against a trusted record for the same router host key. For example, on a computer which already trusts this router, use `ssh-keygen -F ROUTER_IP -l` with the real IP. If the key is missing or differs, stop and verify it independently.
+5. The wizard generates a fresh Ed25519 key. Save a backup of the router's authorized_keys and keep the existing admin session open. Append the **entire single line** shown in the wizard to the correct authorized_keys (typically `/etc/dropbear/authorized_keys` for root). Preserve the existing lines and permissions. Never install a bare key, strip options or supply an administrator's private key. If the server cannot enforce both restrictions, do not proceed. Only the fixed iwinfo command should be possible. The integration sends a marker command and expects the forced response. This check alone cannot prove enforcement of all forwarding restrictions.
+6. Confirm, then select one or more connected MACs. Enable the phone's Wi-Fi first. Use the stable per-network MAC. To test, check the tracker in Developer Tools → States. Turn Wi-Fi off longer than the grace interval plus two polls and turn it back on. Only after checking the state should you attach it to a person, if desired.
+
+The client reads all listed AP tables, stores states for selected devices only, and keeps the dedicated private key in the HA config entry. Protect HA storage and backups. Do not publish that data. Every 15 seconds one command runs over the reused SSH connection. A malformed or failed read makes the source unavailable. Two valid empty tables count as absence. On startup missing devices are unknown until the delay elapses. A poll gap over 45 seconds resets the pending absence interval. Some MTK drivers report false authentication flags for associated clients, so this uses table membership. A MAC is not proof of identity. Avoid using this alone for access control.
+
+Only select each MAC once across entries. Removing the config entry does not remove router keys. To change the device list or rotate the key, remove the entry and its matching router line and repeat setup. After cancelling setup, also remove any line added during the wizard. To uninstall, revoke that single line, remove the entry, remove the component directory and restart HA. Keep all existing router keys intact.
+
+## Development and distribution
+
+On Python 3.12+, install `asyncssh==2.24.1` in a test environment, then run `python -m unittest discover -s tests -v`. The fixture binds only to loopback. It never runs received commands.
+
+Repository layout follows [HACS integration structure](https://www.hacs.xyz/docs/publish/integration/). Before publication, run `python prepare_hacs.py OWNER/REPOSITORY` in a copy with the actual GitHub owner and repo. This only fills in local manifest metadata. Check the diff, verify the integration on a real HA installation, then validate with HACS and hassfest before release. There is no public repository or listing bundled with this prototype.
+
+Other options include [FaserF/ha-openwrt](https://github.com/FaserF/ha-openwrt) and [metril/ha-glinet](https://github.com/metril/ha-glinet). They provide wider router monitoring and control.

@@ -1,0 +1,44 @@
+{
+  "title": "OpenWrt (iwinfo)",
+  "config": {
+    "step": {
+      "user": {
+        "title": "OpenWrt Wi-Fi via SSH",
+        "description": "Enter the IP address and the AP interface names. Use only interfaces that serve your home Wi-Fi.",
+        "data": {
+          "host": "Router IP address",
+          "port": "SSH port",
+          "username": "SSH user",
+          "interfaces": "AP interfaces, comma-separated",
+          "away_delay": "Departure delay in seconds (0–3600)"
+        }
+      },
+      "authorize": {
+        "title": "Verify router and authorize one read-only command",
+        "description": "Check the router's SSH host key fingerprint against an independently trusted value **before** adding the following line to authorized_keys. Keep the entire line including restrict and command. Remove it manually if you cancel setup.\n\n{fingerprint}\n\n```\n{line}\n```",
+        "data": {
+          "verified": "I verified the fingerprint and installed the restricted line"
+        }
+      },
+      "clients": {
+        "title": "Choose Wi-Fi clients",
+        "description": "Select only devices you want to track. The list shows currently associated clients. Use the private MAC for this home network.",
+        "data": {
+          "clients": "Wi-Fi MAC addresses"
+        }
+      }
+    },
+    "error": {
+      "invalid_input": "Check the IP, SSH port, interface names and delay.",
+      "cannot_connect": "Cannot reach the pinned SSH server. Check its host key and connection.",
+      "denied": "The server rejected this key. Check the complete restricted line.",
+      "incomplete": "No complete Wi-Fi snapshot. Check the forced command and interface names.",
+      "unverified": "Confirm the fingerprint and restricted key first.",
+      "empty": "No clients connected. Connect a device and retry.",
+      "select_client": "Select at least one client."
+    },
+    "abort": {
+      "already_configured": "This router is already configured."
+    }
+  }
+}
